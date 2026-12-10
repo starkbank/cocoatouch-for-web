@@ -145,3 +145,32 @@ test("an @IBAction on a UISearchTextField outlet runs once on blur after a resto
     assert.equal(taps[0], controller.searchField)
     Bind._restorePrototypes.clear()
 })
+
+
+function mountFor(markup, selector, cls, controlEvent) {
+    class Host extends UIView {
+        log = []
+        changed(sender) { this.log.push(sender) }
+    }
+    IBAction(selector, cls, controlEvent)(Host.prototype, "changed", {})
+    page("<div id=\"host\">" + markup + "</div>")
+    var view = new Host("#host")
+    Bind.ibAction(view)
+    return view
+}
+
+test("an @IBAction that names editingChanged runs on every change of the text and not when editing ends", function() {
+    var view = mountFor("<input id=\"code\" type=\"text\">", "#code", UITextField, UIControlEvent.editingChanged)
+    document.querySelector("#code").value = "1"
+    fire("#code", "input")
+    assert.equal(view.log.length, 1)
+    assert.equal(view.log[0].text, "1")
+    fire("#code", "focusout")
+    assert.equal(view.log.length, 1)
+})
+
+test("an @IBAction that names no event keeps the class's Interface Builder event", function() {
+    var view = mountFor("<input id=\"code\" type=\"text\">", "#code", UITextField)
+    fire("#code", "input")
+    assert.equal(view.log.length, 0)
+})
