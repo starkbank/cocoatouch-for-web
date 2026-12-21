@@ -3,6 +3,8 @@ import { NotificationCenter } from "./notificationcenter.js"
 import { NSNotification } from "./nsnotification.js"
 import { NSString } from "./nsstring.js"
 import "./string.js"
+import "./array.js"
+import { CharacterSet } from "./characterset.js"
 import { DispatchGroup } from "./dispatchgroup.js"
 import { IndexPath } from "./indexpath.js"
 import { Locale } from "./locale.js"
@@ -19,6 +21,7 @@ export {
     NotificationCenter,
     NSNotification,
     NSString,
+    CharacterSet,
     DispatchGroup,
     IndexPath,
     Locale,

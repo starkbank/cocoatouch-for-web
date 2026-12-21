@@ -423,6 +423,23 @@ export class UIView extends UIResponder {
 
     }
 
+    // UIKit lays a view out at the next update cycle after it was asked to,
+    // once however many times it was asked; here that is the next frame, and
+    // at once where there are no frames. A view disposed meanwhile is skipped.
+    setNeedsLayout() {
+        if (this._needsLayout) { return }
+        this._needsLayout = true
+        var schedule = typeof requestAnimationFrame === "function" ? requestAnimationFrame : function(run) { run() }
+        schedule(() => this.layoutIfNeeded())
+    }
+
+    layoutIfNeeded() {
+        if (!this._needsLayout) { return }
+        this._needsLayout = false
+        if (this._disposed) { return }
+        this.layoutSubviews()
+    }
+
     // UITraitEnvironment: the page's traits, and the hook sent after they change.
     get traitCollection() {
         return currentTraitCollection()
@@ -437,6 +454,14 @@ export class UIView extends UIResponder {
     addSubview(view) {
         if (_isControllerRootView(view)) {
             view.next._embed(this)
+            return
+        }
+        // UIKit moves a view that is already this view's subview to the front
+        // and sends it nothing; building it again would leave two elements.
+        if (view._superview === this && this.subviews.indexOf(view) !== -1) {
+            this.$el.append(view.$el)
+            this.subviews.splice(this.subviews.indexOf(view), 1)
+            this.subviews.push(view)
             return
         }
         this._attach(view, {})
