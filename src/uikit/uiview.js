@@ -456,6 +456,14 @@ export class UIView extends UIResponder {
             view.next._embed(this)
             return
         }
+        // UIKit moves a view that is already this view's subview to the front
+        // and sends it nothing; building it again would leave two elements.
+        if (view._superview === this && this.subviews.indexOf(view) !== -1) {
+            this.$el.append(view.$el)
+            this.subviews.splice(this.subviews.indexOf(view), 1)
+            this.subviews.push(view)
+            return
+        }
         this._attach(view, {})
     }
 
