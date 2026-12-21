@@ -1,5 +1,6 @@
 import { NSString } from "./nsstring.js"
 import { NSRange } from "./nsrange.js"
+import { CharacterSet } from "./characterset.js"
 import { required, typed, arrayOf, enumeration, StringType } from "../utils/required.js"
 
 
@@ -79,3 +80,53 @@ Object.defineProperty(String.prototype, "range", {
     writable: true,
     configurable: true,
 })
+
+
+const trimMethod = "String.trimmingCharacters(in:)"
+const trimSignature = "Apple's is trimmingCharacters(in:); write text.trimmingCharacters({in: CharacterSet.whitespacesAndNewlines})."
+const characterSetType = enumeration(CharacterSet, "CharacterSet")
+
+// Swift's String.trimmingCharacters(in:): the string without the set's
+// characters at both ends; the ones in the middle stay.
+Object.defineProperty(String.prototype, "trimmingCharacters", {
+    /**
+     * @this {string}
+     * @param {object} labels
+     * @param {{characters: string}} labels.in a CharacterSet
+     * @returns {string}
+     */
+    value: function trimmingCharacters({in: set} = {}) {
+        required(set, "in", characterSetType, trimMethod, trimSignature)
+        return String(this).replace(new RegExp(`^[${set.characters}]+|[${set.characters}]+$`, "gu"), "")
+    },
+    writable: true,
+    configurable: true,
+})
+
+// Swift's String.isEmpty and String.count. count is the number of Characters,
+// what a reader sees as one letter, so a flag or an accented letter written as
+// two code points counts one, where length counts UTF-16 units.
+Object.defineProperty(String.prototype, "isEmpty", {
+    /** @this {string} @returns {boolean} */
+    get: function isEmpty() {
+        return this.length === 0
+    },
+    configurable: true,
+})
+
+Object.defineProperty(String.prototype, "count", {
+    /** @this {string} @returns {number} */
+    get: function count() {
+        return _characterCount(String(this))
+    },
+    configurable: true,
+})
+
+function _characterCount(text) {
+    if (typeof Intl === "undefined" || typeof Intl.Segmenter !== "function") {
+        return (text.match(composedCharacter) || []).length
+    }
+    var count = 0
+    for (var _ of new Intl.Segmenter(undefined, {granularity: "grapheme"}).segment(text)) { count++ }
+    return count
+}

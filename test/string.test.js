@@ -1,7 +1,7 @@
 import "./setup.js"
 import test from "node:test"
 import assert from "node:assert/strict"
-import { NSString, NSRange } from "../src/index.js"
+import { NSString, NSRange, CharacterSet } from "../src/index.js"
 
 
 const caseInsensitive = NSString.CompareOptions.caseInsensitive
@@ -63,6 +63,35 @@ test("range(of:) refuses a call without of, a non-string and an option that is n
 })
 
 test("range is not enumerable on strings", function() {
+    var keys = []
+    for (var key in "ab") { keys.push(key) }
+    assert.deepEqual(keys, ["0", "1"])
+})
+
+test("trimmingCharacters(in:) takes the set's characters off both ends and leaves the ones in the middle", function() {
+    assert.equal("  House Stark \n".trimmingCharacters({in: CharacterSet.whitespacesAndNewlines}), "House Stark")
+    assert.equal("\t House Stark \n".trimmingCharacters({in: CharacterSet.whitespaces}), "House Stark \n")
+    assert.equal("\n House Stark \r\n".trimmingCharacters({in: CharacterSet.newlines}), " House Stark ")
+    assert.equal("\u00A0\u2003Stark\u2028".trimmingCharacters({in: CharacterSet.whitespacesAndNewlines}), "Stark")
+    assert.equal(" \n ".trimmingCharacters({in: CharacterSet.whitespacesAndNewlines}), "")
+})
+
+test("trimmingCharacters(in:) requires the set, and it has to be a CharacterSet", function() {
+    assert.throws(function() { " a ".trimmingCharacters() }, /String\.trimmingCharacters\(in:\) requires a in/)
+    assert.throws(function() { " a ".trimmingCharacters({in: " "}) }, /expects a CharacterSet for in/)
+})
+
+test("isEmpty and count read a string as Swift does: no characters, and one per letter a reader sees", function() {
+    assert.equal("".isEmpty, true)
+    assert.equal(" ".isEmpty, false)
+    assert.equal("Stark".count, 5)
+    assert.equal("Sa\u0303o".count, 3)
+    assert.equal("🇧🇷".count, 1)
+    assert.equal("🇧🇷".length, 4)
+    assert.equal("".count, 0)
+})
+
+test("the string members are not met by a for...in over a string", function() {
     var keys = []
     for (var key in "ab") { keys.push(key) }
     assert.deepEqual(keys, ["0", "1"])
