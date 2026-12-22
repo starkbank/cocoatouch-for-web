@@ -57,6 +57,7 @@ Requirements:
 - Babel with `@babel/plugin-proposal-decorators` in `legacy` mode and `@babel/plugin-proposal-class-properties`, for `@IBOutlet` and `@IBAction` in your own classes. The framework itself is plain ES2022, except the PDFKit entry, which imports a `.css` file and writes `new Worker(new URL(...))`.
 - For PDFKit only, besides what §PDF asks of the server and of a stylus rule: webpack 5, for the `new Worker(new URL(...))` worker chunk, and a CSS rule able to handle a `.css` imported from `node_modules` (the sample uses `style-loader` plus `css-loader`).
 - A `<cocoatouch></cocoatouch>` element in the page. Controllers present into it.
+- A `jsconfig.json` like the one in [Editor and linter support](#editor-and-linter-support), for the editor to suggest `IBOutlet`, `UIViewController` and the other ambient names. Without it the build still works and the editor shows nothing.
 
 ## Nibs
 
@@ -351,7 +352,7 @@ The nib link is an ordinary module import, `import { CardView } from "./cardView
 
 ## Editor and linter support
 
-The ambient names are declared, so an editor can still jump to `UIViewController`, complete its members and underline a typo before the build does. The package ships generated `.d.ts` files for every entry plus `types/globals.d.ts` for the names `import "UIKit"` makes ambient. In a JavaScript project, point `jsconfig.json` at them once:
+The ambient names are declared, so an editor can still jump to `UIViewController`, complete its members and underline a typo before the build does. The package ships generated `.d.ts` files for every entry plus `types/globals.d.ts` for the names `import "UIKit"` makes ambient. In a JavaScript project, point `jsconfig.json` at them once. VS Code, Cursor and any editor built on the TypeScript language service read it, so typing `IBO` suggests `IBOutlet`. `sample/jsconfig.json` is a working copy, with all four frameworks and without `checkJs`:
 
 ```json
 {
