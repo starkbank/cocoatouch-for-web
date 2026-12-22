@@ -1,0 +1,13 @@
+{
+    "compilerOptions": {
+        "experimentalDecorators": true,
+        "paths": {
+            "UIKit": ["./node_modules/cocoatouch/types/UIKit.d.ts"],
+            "Foundation": ["./node_modules/cocoatouch/types/Foundation.d.ts"],
+            "CoreAnimation": ["./node_modules/cocoatouch/types/CoreAnimation.d.ts"],
+            "AVKit": ["./node_modules/cocoatouch/types/AVKit.d.ts"]
+        }
+    },
+    "files": ["node_modules/cocoatouch/types/globals.d.ts"],
+    "include": ["src"]
+}
