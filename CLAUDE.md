@@ -21,6 +21,7 @@ The `cocoatouch` npm package: Apple's CocoaTouch for the browser. Every interfac
 
 - `master` is the released state. Never commit to it: cut `feature/<slug>` or `fix/<slug>` from the fresh `master` tip, push, open a PR against `master`, merge it as a merge commit (`gh pr merge --merge --delete-branch`), never squash or rebase-merge.
 - Commit subjects are capitalized imperative sentences without prefixes.
+- Every pull request runs `.github/workflows/ci.yml`: the tests on Node 22.13.0 and 24, then a check of the files `npm pack` would ship. It uses no secret.
 
 ## Releasing a version
 
@@ -39,7 +40,9 @@ A version is a PR, a tag, a GitHub release and an npm publish, in that order. Sk
     - ..."
     ```
 
-6. `npm publish` (public access is set in `package.json`; `prepack` builds the types). Only the package maintainer publishes, and only when asked.
+6. Publishing the release starts `.github/workflows/release.yml`: it tests, checks the tag against the `package.json` version and that the commit is on `master`'s first-parent line (tag the merge commit, never one of the PR's own commits), packs the tarball from the commit's own files (the build only supplies the `.d.ts` files, accepted only as plain files), and waits for an approval of the `npm` environment. A second person approves it, never the one who created or published the release, and only after checking in the run that its commit is the one on `master`: a release runs the `release.yml` of the commit it tags. A run that fails before publishing is recovered by re-running it; the tarball is kept for 30 days, so an approval later than that needs "Re-run all jobs", and `npm publish` by hand stays the maintainer's fallback, only when asked.
 7. In each consumer, pin the exact version (`"cocoatouch": "X.Y.Z"`, not `^X.Y.Z`: the docs test suite compares the installed version with the pinned string) and commit on that site's branch.
 
 Check the Releases page afterwards: `gh release list` must show the new version as Latest.
+
+npm trusts publishes from the workflow file `release.yml` and the environment `npm`: renaming either stops the pipeline from publishing. The environment `npm` holds the approval: two or more required reviewers, prevent self-review on, no admin bypass, deployment policy only for the tag `v*`. Without those rules the first release publishes with nobody's approval but the in-workflow check. A wrong version that is already published is not unpublished, because its number can never be reused: point `latest` back with `npm dist-tag add cocoatouch@<previous> latest`, mark it with `npm deprecate cocoatouch@<wrong> "<reason>"`, and release a fixed version.
