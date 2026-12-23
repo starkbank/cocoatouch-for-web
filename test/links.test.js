@@ -1,7 +1,7 @@
 import "./setup.js"
 import test from "node:test"
 import assert from "node:assert/strict"
-import { UIButton, UIImageView, UIImage, UIScrollView, IBAction, UIViewController, UIKeyCommand, UIKeyModifierFlags, NSUserActivity, NSUserActivityTypeBrowsingWeb } from "../src/index.js"
+import { UIButton, UIImageView, UIImage, UIScrollView, IBAction, UIViewController, UIKeyCommand, UIKeyModifierFlags, UIDevice, NSUserActivity, NSUserActivityTypeBrowsingWeb } from "../src/index.js"
 import { CGPoint } from "../src/index.js"
 import { Bind } from "../src/utils/bind.js"
 import { IBOutlet, UIView } from "../src/index.js"
@@ -57,7 +57,7 @@ test("UIScrollView reads and sets its content offset through the element", funct
     assert.deepEqual({x: scrollView.contentOffset.x, y: scrollView.contentOffset.y}, {x: 10, y: 40})
 })
 
-test("a key command without modifiers goes to a focused text input instead of the responder, as on iOS", function() {
+test("a key command without modifiers goes to a focused text input instead of the responder, as on iOS", function(t) {
     var fired = []
     class Page extends UIViewController {
         slashPressed() { fired.push("slash") }
@@ -70,6 +70,10 @@ test("a key command without modifiers goes to a focused text input instead of th
     var page = new Page()
     Bind.ibAction(page)
 
+    // The command key exists on Apple hardware only: pin it, so the result does not depend on the host's navigator.platform.
+    var previousDevice = UIDevice._current
+    t.after(function() { UIDevice._current = previousDevice })
+    UIDevice._current = {systemName: "MacIntel"}
     document.activeElement = {tagName: "TEXTAREA"}
     keydown("/")
     assert.deepEqual(fired, [], "the slash was typed into the textarea")
