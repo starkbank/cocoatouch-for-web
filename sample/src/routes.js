@@ -1,4 +1,5 @@
 import "UIKit"
+import { stackCanHandle } from "./navigationHistory.mjs"
 import "./uicomponents/index.js"
 import "./uipages/index.js"
 import { HomeViewController } from "./uipages/home/homeViewController.js"
@@ -43,9 +44,9 @@ export function present() {
     current.present(current)
 }
 
-// A navigation stack binds its own pushes to history, so a popstate that
-// lands on an address the current stack serves is the stack's to handle.
-window.addEventListener("popstate", function() {
-    if (current instanceof UINavigationController && routes[window.location.pathname] === current.constructor) { return }
+window.addEventListener("popstate", function(event) {
+    if (current instanceof UINavigationController &&
+        routes[window.location.pathname] === current.constructor &&
+        stackCanHandle(current, event.state)) { return }
     present()
 })
